@@ -8,7 +8,7 @@ export interface ChangeRecord {
 }
 
 export interface ParseError {
-  code: "EMPTY_INPUT" | "TRUNCATED" | "EMPTY_RECORD" | "UNSUPPORTED_STATUS" | "MISSING_PATH";
+  code: "EMPTY_INPUT" | "TRUNCATED" | "EMPTY_RECORD" | "UNSUPPORTED_STATUS" | "MISSING_PATH" | "INVALID_PATH";
   message: string;
 }
 
@@ -16,6 +16,12 @@ type ParseResult = { ok: true; records: ChangeRecord[] } | { ok: false; error: P
 
 function error(code: ParseError["code"], message: string): ParseResult {
   return { ok: false, error: { code, message } };
+}
+
+function isSafePath(path: string): boolean {
+  const normalized = path.replace(/\\/g, "/").replace(/\/{2,}/g, "/").replace(/^(?:\.\/)+/, "");
+  if (normalized === "" || normalized.startsWith("/")) return false;
+  return !normalized.split("/").some((segment) => segment === "." || segment === "..");
 }
 
 export function parseNameStatusZ(input: string): ParseResult {
@@ -42,12 +48,18 @@ export function parseNameStatusZ(input: string): ParseResult {
     if (first === undefined) {
       return error("MISSING_PATH", `Missing path for status ${token}.`);
     }
+    if (!isSafePath(first)) {
+      return error("INVALID_PATH", `Invalid path ${JSON.stringify(first)}.`);
+    }
     if (token === "A" || token === "M" || token === "D" || token === "T") {
       records.push({ status: token, path: first });
     } else {
       const second = stream.next().value;
       if (second === undefined) {
         return error("MISSING_PATH", `Missing destination path for status ${token}.`);
+      }
+      if (!isSafePath(second)) {
+        return error("INVALID_PATH", `Invalid path ${JSON.stringify(second)}.`);
       }
       records.push({
         status: token.startsWith("R") ? "R" : "C",

@@ -68,4 +68,26 @@ describe("parseNameStatusZ", () => {
   test("rejects a single-path status with no path", () => {
     expect(parseNameStatusZ("D\0")).toMatchObject({ ok: false, error: { code: "MISSING_PATH" } });
   });
+
+  test("rejects traversal, dot segments, and absolute paths", () => {
+    for (const path of ["src/../outside", "src/./a.ts", "/abs/path.ts", ".", "./"]) {
+      const result = parseNameStatusZ(`M\0${path}\0`);
+      expect(result).toMatchObject({ ok: false, error: { code: "INVALID_PATH" } });
+      if (!result.ok) expect(result.error.message).toContain(JSON.stringify(path));
+    }
+  });
+
+  test("rejects a rename whose old path contains traversal or a dot segment", () => {
+    for (const oldPath of ["src/../old.ts", "src/./old.ts", "/old.ts"]) {
+      const result = parseNameStatusZ(`R100\0${oldPath}\0src/new.ts\0`);
+      expect(result).toMatchObject({ ok: false, error: { code: "INVALID_PATH" } });
+      if (!result.ok) expect(result.error.message).toContain(JSON.stringify(oldPath));
+    }
+  });
+
+  test("accepts leading ./ and repeated or backslash separators", () => {
+    for (const path of ["./src/a.ts", ".//src//a.ts", ".\\src\\a.ts"]) {
+      expect(parseNameStatusZ(`M\0${path}\0`)).toEqual({ ok: true, records: [{ status: "M", path }] });
+    }
+  });
 });

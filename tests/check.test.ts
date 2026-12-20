@@ -104,4 +104,23 @@ describe("staged patch verdicts", () => {
       { status: "A", path: "kept" }, { status: "D", path: "kept" },
     ])).toEqual({ status: "pass", verdict: "PASS", checkedFiles: 2, violations: [], counts: zeroCounts });
   });
+
+  test("rejects traversal, dot segments, and absolute paths as invalid input", () => {
+    for (const path of ["src/../outside", "src/./a.ts", "/abs/path.ts"]) {
+      expect(checkNameStatusZ("[allow]\nsrc/\n", z("M", path))).toEqual({
+        status: "error", verdict: "FAIL", errorCode: "INVALID_INPUT",
+        message: `Invalid path ${JSON.stringify(path)}.`,
+        checkedFiles: 0, violations: [], counts: zeroCounts,
+      });
+    }
+    expect(checkNameStatusZ("[allow]\nsrc/\n", z("R100", "src/../old.ts", "src/a.ts"))).toMatchObject({
+      status: "error", verdict: "FAIL", errorCode: "INVALID_INPUT", checkedFiles: 0, violations: [], counts: zeroCounts,
+    });
+  });
+
+  test("accepts and normalizes a leading ./ path", () => {
+    expect(checkNameStatusZ("[allow]\nsrc/\n", z("M", "./src/a.ts"))).toEqual({
+      status: "pass", verdict: "PASS", checkedFiles: 1, violations: [], counts: zeroCounts,
+    });
+  });
 });

@@ -108,7 +108,9 @@ export default function Home() {
   const parsed = useMemo(() => patch && checkNameStatusZ(UPLOAD_CHECK_CONTRACT, patch.text), [patch]);
   const result = useMemo(() => patch && checkNameStatusZ(contract, patch.text), [contract, patch]);
   const correction = useMemo(
-    () => result?.status === "fail" ? buildCorrectionRequest(correctionScope(contract), result.violations) : null,
+    () => result && (result.status === "fail" || result.violations.length > 0)
+      ? buildCorrectionRequest(correctionScope(contract), result.violations)
+      : null,
     [contract, result],
   );
 
