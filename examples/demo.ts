@@ -19,9 +19,12 @@ function demo(): void {
   const repo = mkdtempSync(join(tmpdir(), "patch-pact-demo-"));
   try {
     // Ignore caller-supplied Git paths and config so all Git writes stay in this repo.
-    const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
-    env.GIT_CONFIG_NOSYSTEM = "1";
-    env.GIT_CONFIG_GLOBAL = join(repo, "no-global-config");
+    const env = {
+      ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_"))),
+      NODE_ENV: process.env.NODE_ENV ?? "test",
+      GIT_CONFIG_NOSYSTEM: "1",
+      GIT_CONFIG_GLOBAL: join(repo, "no-global-config"),
+    };
     const git = (...args: string[]) => execFileSync("git", ["-C", repo, ...args], { encoding: "utf8", env });
     const write = (path: string, content: string) => {
       const file = join(repo, path);
