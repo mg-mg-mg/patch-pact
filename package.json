@@ -1,0 +1,29 @@
+{
+  "name": "patch-pact",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A scope checker for AI-generated Git patches.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "check": "bun run cli.ts",
+    "demo": "bun run examples/demo.ts",
+    "evaluate": "bun run examples/evaluate.ts",
+    "dev": "next dev",
+    "build": "next build",
+    "build:pages": "NEXT_BASE_PATH=/patch-pact next build"
+  },
+  "dependencies": {
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.1.2"
+  }
+}

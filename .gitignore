@@ -1,0 +1,5 @@
+node_modules/
+.next/
+out/
+*.status
+.DS_Store
