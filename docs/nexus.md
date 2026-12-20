@@ -21,7 +21,7 @@ Token counts are input (including cache reads) / output.
 | 6. Independent audit #1 | Read-only audit (no file changes) | `01a29261-97a7-7260-a323-8b053e38b33a` (pinned `kimi-k3p1-pro-ultrafast`) | 18 | 952,163 / 8,716 | — | Verdict **CHANGES REQUESTED**: 2 defects (changed paths with `..` could bypass directory scope and return PASS; correction block not shown for `contract_error`). Re-ran `typecheck`, `bun test` (47), `evaluate`, `demo`, `build`, `build:pages`. |
 | 7. Audit fixes | `src/git.ts`, `app/page.tsx`, `tests/git.test.ts`, `tests/check.test.ts`, `.gitignore` | `01a29263-b679-7a51-9da2-867d3a9e198f` (pinned `deepseek-v4p1-flash-1214-ultrafast`) | 8 | 155,158 / 5,772 | `0e47d8c` | `bun run typecheck`; `bun test` (52 tests); `bun run evaluate` (12 cases, 0 FP, 0 FN); `bun run build`. |
 | 8. Independent audit #2 | Read-only audit (no file changes) | `01a29264-a2fe-75c1-b9d3-e51ea278816e` (pinned `kimi-k3p1-pro-ultrafast`) | 12 | 428,103 / 13,810 | — | Verdict **PASS 98/100** (User value 40/40, Technical execution 29/30, Presentation 24/25, Documentation 5/5); one minor (`jsx` setting) fixed in commit `d7bb96e`. |
-| 9. Docs update | `docs/nexus.md` | `01a29267-6e47-7990-9e97-eafc3f5a910b` (pinned `deepseek-v4p1-flash-1214-ultrafast`) | see `nexus codex usage` | see `nexus codex usage` | pending | Docs-only. |
+| 9. Docs update | `docs/nexus.md` | `01a29267-6e47-7990-9e97-eafc3f5a910b` (pinned `deepseek-v4p1-flash-1214-ultrafast`) | 3 | 19,191 / 2,664 | `e09ca91` | Docs-only. |
 
 **Connection check only (not project work):** Session `01a29245-493e-7281-abb4-43d6ddf0f57a`, 1 request, 3,849 tokens, `deepseek-v4p1-flash-1214-ultrafast` (`pong` connectivity check only).
 
